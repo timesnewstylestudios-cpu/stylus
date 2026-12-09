@@ -142,7 +142,7 @@ On the development VM (Xeon, one thread, not an N4020) a cached float32 GEMM of 
 
 `pip install -e ".[arc]"` adds the MIT-licensed `arc-agi` package, which is the ARC-AGI-3 game toolkit. JSON solving does not import it and does not open a network connection. `stylus arc toolkit` says whether it is installed. `python scripts/download_arc.py` fetches the public Apache-2.0 JSON files into `models/arc/` (not committed).
 
-On the public evaluation set, this DSL scored **0/167 test outputs (0.0%)** and **0/120 tasks**. On the public training set it scored **16/1076 (1.5%)**. Details: [`docs/measurements/arc_agi2_public.md`](docs/measurements/arc_agi2_public.md). That is not a leaderboard score.
+On the public evaluation set, this DSL scored **0/167 test outputs (0.0%)** and **0/120 tasks**. On the public training set it scored **16/1076 (1.5%)**. Details: [`docs/measurements/arc_agi2_public.md`](docs/measurements/arc_agi2_public.md). That is not a leaderboard score. How to enter a contest, and why CC0 meets the published open-source rule, is in [`docs/arc_prize.md`](docs/arc_prize.md). The 2026 contest's submission deadline was 2 November 2026. Stylus does not submit.
 
 ## Cython
 

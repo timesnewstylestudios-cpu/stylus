@@ -60,6 +60,7 @@ CI runs the suite on Ubuntu and Windows, and a separate job builds the Cython ex
 | `stylus.arc.search` | Two attempts per test input. The ranker only breaks ties. |
 | `stylus.arc.score` | Exact-match mean over test outputs. |
 | `stylus.arc.toolkit` | Optional MIT `arc-agi` package. Does not call the hosted API. |
+| `stylus.arc.submit` | Writes `submission.json` with two attempts. Does not upload it. |
 | `stylus.learning.replay` | Fixed buffer on disk. Recent half is kept; older items drop by lowest priority. |
 | `stylus.learning.decompose` | Symbolic task tree. Confidence is a planner prior. |
 | `stylus.learning.trainer` | Short online bursts, RAM ceiling, checkpoints under `data/`. |
