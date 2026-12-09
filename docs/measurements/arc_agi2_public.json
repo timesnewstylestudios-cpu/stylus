@@ -1,0 +1,29 @@
+{
+  "dataset": "ARC-AGI-2 public",
+  "commit": "f3283f727488ad98fe575ea6a5ac981e4a188e49",
+  "license": "Apache-2.0",
+  "host": "development VM, not an Intel Celeron N4020",
+  "seconds_per_task": 0.25,
+  "max_programs": 2500,
+  "ranker_trained_on": "training demonstrations only",
+  "eval_ranker_updates_during_score": false,
+  "train": {
+    "tasks": 1000,
+    "correct_outputs": 16,
+    "test_outputs": 1076,
+    "output_accuracy": 0.0149,
+    "tasks_fully_correct": 16,
+    "task_accuracy": 0.016,
+    "seconds": 3.91
+  },
+  "evaluation": {
+    "tasks": 120,
+    "correct_outputs": 0,
+    "test_outputs": 167,
+    "output_accuracy": 0.0,
+    "tasks_fully_correct": 0,
+    "task_accuracy": 0.0,
+    "seconds": 0.8
+  },
+  "rule": "2 attempts, exact match, mean over test outputs"
+}

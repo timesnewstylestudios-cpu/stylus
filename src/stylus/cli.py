@@ -59,6 +59,12 @@ def build_parser() -> argparse.ArgumentParser:
     profile = sub.add_parser("profile", help="Profile a file and write a report. Does not modify it.")
     profile.add_argument("path", type=Path)
     profile.add_argument("--function", default=None)
+    arc = sub.add_parser("arc", help="Solve local ARC-AGI JSON tasks. No network.")
+    arc_sub = arc.add_subparsers(dest="arc_command")
+    arc_score = arc_sub.add_parser("score", help="Score a directory of JSON tasks with two attempts.")
+    arc_score.add_argument("tasks", type=Path)
+    arc_score.add_argument("--seconds", type=float, default=0.5)
+    arc_sub.add_parser("toolkit", help="Say whether the optional ARC-AGI-3 package is installed.")
     return parser
 
 
@@ -162,5 +168,23 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(written)
         return 0
+    if command == "arc":
+        from stylus.arc.score import score_tasks
+        from stylus.arc.tasks import load_tasks
+        from stylus.arc.toolkit import toolkit_status
+
+        if args.arc_command == "toolkit":
+            print(toolkit_status())
+            return 0
+        if args.arc_command == "score":
+            tasks = load_tasks(args.tasks)
+            if not tasks:
+                print(f"no JSON tasks in {args.tasks}", file=sys.stderr)
+                return 2
+            report = score_tasks(tasks, seconds_per_task=args.seconds)
+            print(report.as_text())
+            return 0
+        parser.error("arc needs 'score' or 'toolkit'")
+        return 2
     parser.error(f"unknown command {command}")
     return 2
