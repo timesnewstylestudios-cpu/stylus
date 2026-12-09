@@ -324,8 +324,9 @@ class _TorchBox:
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_name(path.name + ".tmp")
         self.torch.save({"state": self.model.state_dict(), "steps": steps}, temporary)
-        with temporary.open("rb") as handle:
-            os.fsync(handle.fileno())
+        from stylus.persist import fsync_file
+
+        fsync_file(temporary)
         os.replace(temporary, path)
 
     def load(self, path: Path) -> int:
