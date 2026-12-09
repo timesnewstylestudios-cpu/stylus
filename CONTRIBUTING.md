@@ -54,7 +54,8 @@ CI runs the suite on Ubuntu and Windows, and a separate job builds the Cython ex
 | `stylus.learning.tokenize` | Byte tokenizer and domain / rating markers. |
 | `stylus.learning.model` | PyTorch GRU, 326,865 parameters, random init. |
 | `stylus.learning.model_numpy` | Same network and a hand-written training step for CPUs without AVX. |
-| `stylus.learning.replay` | Fixed buffer. Recent half is kept; older items drop by lowest priority. |
+| `stylus.persist` | Atomic replace so a crash cannot leave a half-written file. |
+| `stylus.learning.replay` | Fixed buffer on disk. Recent half is kept; older items drop by lowest priority. |
 | `stylus.learning.decompose` | Symbolic task tree. Confidence is a planner prior. |
 | `stylus.learning.trainer` | Short online bursts, RAM ceiling, checkpoints under `data/`. |
 | `stylus.learning.respond` | Chat reply: the tree, then a sample only after the loss threshold. |

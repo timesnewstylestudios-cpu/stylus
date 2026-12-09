@@ -6,6 +6,7 @@ update only the quality head, so a rejected reply is not imitated.
 
 from __future__ import annotations
 
+import json
 import random
 import time
 from collections import Counter
@@ -18,6 +19,7 @@ from stylus.cpuflags import has_avx
 from stylus.learning.model import PARAM_COUNT
 from stylus.learning.replay import ReplayBuffer
 from stylus.learning.tokenize import encode
+from stylus.persist import atomic_savez, atomic_write_text
 from stylus.resources import rss_mb
 
 _RATING_INDEX = {"good": 0, "less_good": 1, "bad": 2}
@@ -44,7 +46,7 @@ class Trainer:
     def __init__(self, config: Config, backend: str | None = None, seed: int = 0) -> None:
         self.config = config
         self.backend_name = backend or choose_backend()
-        self.buffer = ReplayBuffer()
+        self.buffer = ReplayBuffer(path=config.data_dir / "replay.jsonl")
         self.rng = random.Random(seed)
         self.steps = 0
         self.last_loss: float | None = None
@@ -72,6 +74,7 @@ class Trainer:
             return
         self.buffer.add(body, domain, kind, priority=priority, rating=rating, source_id=source_id)
         self.examples_seen += 1
+        self._save_state()
 
     def observe_feedback(
         self,
@@ -136,7 +139,9 @@ class Trainer:
             self.domain_steps[domain] += 1
         if losses:
             self.last_loss = losses[-1]
-            self._save()
+            self.save()
+        else:
+            self._save_state()
         return self._stats(done, skipped=self.last_skip if done == 0 else "")
 
     def generate(self, prompt: str, domain: str = "other", max_new: int = 24) -> str:
@@ -173,13 +178,53 @@ class Trainer:
         name = "model.pt" if self.backend_name == "torch" else "model.npz"
         return self.config.data_dir / name
 
-    def _save(self) -> None:
+    def _state_path(self) -> Path:
+        return self.config.data_dir / "trainer_state.json"
+
+    def save(self) -> None:
+        """Write the buffer, the counters, and the weights. Each file is replaced atomically."""
+
+        self.buffer.save()
+        self._save_state()
         self._backend.save(self._checkpoint(), self.steps)
 
+    def _save_state(self) -> None:
+        version, internal, gauss = self.rng.getstate()
+        payload = {
+            "steps": self.steps,
+            "examples_seen": self.examples_seen,
+            "last_loss": self.last_loss,
+            "domain_steps": dict(self.domain_steps),
+            "rng": {"version": version, "internal": list(internal), "gauss": gauss},
+        }
+        atomic_write_text(self._state_path(), json.dumps(payload, ensure_ascii=False) + "\n")
+
     def _load(self) -> None:
+        self._load_state()
         path = self._checkpoint()
         if path.is_file():
-            self.steps = self._backend.load(path)
+            model_steps = self._backend.load(path)
+            if not self._state_path().is_file():
+                self.steps = model_steps
+
+    def _load_state(self) -> None:
+        path = self._state_path()
+        if not path.is_file():
+            if self.buffer.items and self.examples_seen == 0:
+                self.examples_seen = len(self.buffer.items)
+            return
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, TypeError):
+            return
+        self.steps = int(payload.get("steps", self.steps))
+        self.examples_seen = int(payload.get("examples_seen", len(self.buffer.items)))
+        loss = payload.get("last_loss")
+        self.last_loss = None if loss is None else float(loss)
+        self.domain_steps = Counter({str(key): int(value) for key, value in payload.get("domain_steps", {}).items()})
+        rng = payload.get("rng")
+        if isinstance(rng, dict) and "internal" in rng:
+            self.rng.setstate((int(rng["version"]), tuple(rng["internal"]), rng.get("gauss")))
 
 
 class _NumpyBox:
@@ -214,7 +259,7 @@ class _NumpyBox:
     def save(self, path: Path, steps: int) -> None:
         payload = {name: getattr(self.model, name) for name in self.model._names()}
         payload["steps"] = np.asarray([steps], dtype=np.int64)
-        np.savez(path, **payload)
+        atomic_savez(path, **payload)
 
     def load(self, path: Path) -> int:
         data = np.load(path)
@@ -273,7 +318,15 @@ class _TorchBox:
         return out
 
     def save(self, path: Path, steps: int) -> None:
-        self.torch.save({"state": self.model.state_dict(), "steps": steps}, path)
+        import os
+
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + ".tmp")
+        self.torch.save({"state": self.model.state_dict(), "steps": steps}, temporary)
+        with temporary.open("rb") as handle:
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
 
     def load(self, path: Path) -> int:
         blob = self.torch.load(path, map_location="cpu", weights_only=True)
