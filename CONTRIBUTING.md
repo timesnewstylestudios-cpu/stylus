@@ -60,6 +60,8 @@ CI runs the suite on Ubuntu and Windows, and a separate job builds the Cython ex
 | `stylus.learning.respond` | Chat reply: the tree, then a sample only after the loss threshold. |
 | `stylus.learning.ingest` | OCR text becomes an example. `self_output` observations do not. |
 | `stylus.learning.service` | Background bursts so the window does not wait on a step. |
+| `stylus.assumptions.book` | Parse assumption files. User edits lock an aspect. |
+| `stylus.assumptions.watcher` | Poll the directory and reload. Own writes are not user edits. |
 
 ## Reviews
 

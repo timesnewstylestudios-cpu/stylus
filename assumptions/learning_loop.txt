@@ -1,0 +1,7 @@
+# stylus-assumption
+# aspect: learning_loop
+# confidence: 0.30
+# source: initial
+# locked: false
+
+Stylus trains a small network on text it is shown at runtime. An edit to an assumption file overrides a learned rewrite of that file and is the stronger training signal.

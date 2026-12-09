@@ -60,4 +60,28 @@ def start_services(config: Config, session: Session) -> list[Service]:
         capture = CaptureService(config, session, on_observation=sink)
         capture.start()
         services.append(capture)
+    if module_available("stylus.assumptions.watcher"):
+        from stylus.assumptions.book import AssumptionBook
+        from stylus.assumptions.watcher import AssumptionWatcher
+
+        book = AssumptionBook(config.assumptions_dir, locks_path=config.data_dir / "assumption_locks.json")
+
+        def on_edit(assumption, trainer=trainer):
+            if trainer is None:
+                return
+            from stylus.learning.decompose import classify_domain
+
+            trainer.observe(
+                assumption.body,
+                domain=classify_domain(assumption.body + " " + assumption.aspect),
+                kind="assumption",
+                priority=5.0,
+                source_id=assumption.aspect,
+            )
+            trainer.request_burst()
+
+        book.on_user_edit = on_edit
+        watcher = AssumptionWatcher(book)
+        watcher.start()
+        services.append(watcher)
     return services

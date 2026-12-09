@@ -33,8 +33,25 @@ class LearningResponder:
             "",
             "Planner confidence is a fixed prior from how specific the wording is. It is not a probability from the network.",
             "",
+            self._assumption_lines(user_text),
+            "",
             self._model_note(domain, user_text),
         ]
+        return "\n".join(lines)
+
+    def _assumption_lines(self, user_text: str) -> str:
+        from stylus.assumptions.book import AssumptionBook
+
+        book = AssumptionBook(self.trainer.config.assumptions_dir)
+        book.load_all()
+        hits = book.relevant(user_text)
+        if not hits:
+            return "Assumptions: none matched this message."
+        lines = ["Assumptions consulted (a user edit overrides a learned belief):"]
+        for item in hits:
+            state = "locked by user edit" if item.locked else item.source
+            first = item.body.splitlines()[0] if item.body else ""
+            lines.append(f"- {item.aspect} ({state}, confidence {item.confidence:.2f}): {first[:180]}")
         return "\n".join(lines)
 
     def _model_note(self, domain: str, user_text: str) -> str:

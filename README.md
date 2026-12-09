@@ -89,9 +89,17 @@ PyTorch is used when the CPU has AVX. The Celeron N4020 does not. Official PyTor
 
 On the development VM (not an N4020), building the PyTorch model raised process RSS from 31 MiB to **366 MiB**. The NumPy model, in a process that did not import PyTorch, was **40.5 MiB**. A training step on the short sentence above was 9.8 ms (PyTorch) and 18.6 ms (NumPy) on that Xeon. Details: [`docs/measurements/learning_vm.md`](docs/measurements/learning_vm.md).
 
+## Assumptions
+
+`assumptions/` holds one plain-text file per belief. The header carries the aspect name, a confidence, and whether the text is an initial hypothesis or a later edit. The files shipped with Stylus are short hypotheses at confidence 0.25–0.35. They are not weights and they are not a pretraining corpus.
+
+A watcher polls the directory every 0.2 seconds. When a file changes and Stylus did not just write it, the aspect locks. A learned proposal will not overwrite that file. The body is passed to the trainer at high priority. A confidence the user wrote is kept; if they did not write one, the lock uses 0.9. Restarting reads `data/assumption_locks.json`, so the lock survives.
+
+Chat replies quote assumptions whose words overlap the message, and they say when an assumption is locked.
+
 ## Status
 
-This revision has the skeleton, perception, and the local learner (task trees, replay, online updates, int8 head). Still ahead: assumption hot-reload, text outputs, video, provenance, profiling, and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+This revision has the skeleton, perception, the local learner, and assumption files with hot reload. Still ahead: text outputs, video, provenance, profiling, and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Limitations
 

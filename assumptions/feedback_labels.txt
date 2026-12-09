@@ -1,0 +1,7 @@
+# stylus-assumption
+# aspect: feedback_labels
+# confidence: 0.35
+# source: initial
+# locked: false
+
+good means the reply is worth imitating. less good means keep the exchange and learn the correction. bad means do not imitate the reply; learn the reason instead.
