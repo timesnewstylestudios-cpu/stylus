@@ -23,6 +23,7 @@ class Config:
     capture_interval_seconds: float = 8.0
     max_train_batch: int = 4
     max_sequence_length: int = 96
+    onnx_detector: Path | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "root", Path(self.root).expanduser().resolve())
@@ -78,10 +79,14 @@ def load_config(root: Path | None = None) -> Config:
         root = Path(env) if env else Path.cwd()
     ram = os.environ.get("STYLUS_MAX_RAM_MB")
     burst = os.environ.get("STYLUS_TRAIN_BURST_SECONDS")
+    interval = os.environ.get("STYLUS_CAPTURE_INTERVAL")
+    onnx = os.environ.get("STYLUS_ONNX_DETECTOR")
     config = Config(
         root=root,
         max_ram_mb=int(ram) if ram else 512,
         train_burst_seconds=float(burst) if burst else 2.0,
+        capture_interval_seconds=float(interval) if interval else 8.0,
+        onnx_detector=Path(onnx) if onnx else None,
     )
     config.ensure_dirs()
     return config

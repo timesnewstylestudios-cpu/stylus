@@ -31,4 +31,5 @@ outputs/registry.jsonl
 *.onnx
 *.pt
 *.npz
+*.traineddata
 models/

@@ -57,9 +57,29 @@ The window has two separate writing areas:
 | `docs/screenshots/` | Pictures of the window and of generated videos. |
 | `docs/measurements/` | RAM, latency, and roofline numbers from a named machine. |
 
+## Perception
+
+`stylus observe --image shot.png` reads one picture. `stylus observe` grabs the full virtual screen (every monitor) through `mss`. The desktop window starts that grab on a timer, default 8 seconds (`STYLUS_CAPTURE_INTERVAL`).
+
+Each observation is a JSON line in `data/observations.jsonl` plus a JPEG no wider than 640 pixels in `data/frames/`. The record has a timestamp, a pixel hash, the OCR text, and UI rectangles. It does not keep the raw framebuffer.
+
+OCR uses the Tesseract binary if it is on `PATH`. Ubuntu: `sudo apt-get install tesseract-ocr`. Windows: the UB Mannheim build, added to `PATH`. If the binary is missing, the record says `ocr_available: false` and the text is empty. Stylus does not invent words. Optional Apache-2.0 English weights (not a language model) can be fetched and checked:
+
+```bash
+python scripts/download_weights.py
+```
+
+That writes `models/tessdata/eng.traineddata` (about 4 MB, not committed).
+
+UI detection is geometric. Rectangles are labeled window, button, icon, or text field from their shape. A COCO-trained YOLO is the wrong tool for that list, so it is not the default. If you have an open-licensed ONNX model that emits `[N, 6]` boxes as documented in `stylus.perception.detect`, set `STYLUS_ONNX_DETECTOR` to the file. ONNX Runtime is an optional extra (`pip install -e ".[onnx]"`).
+
+A timing run on the development VM (not the N4020) is in [`docs/measurements/perception_vm.md`](docs/measurements/perception_vm.md). Re-measure with `python scripts/measure_perception.py` on the machine you care about.
+
+![Geometric detector on a drawn UI](docs/screenshots/ui_detection.png)
+
 ## Status
 
-This revision is the skeleton: license, tests, CI, and the chat / training window. Capture, the local network, assumption hot-reload, file outputs, video, provenance, profiling, and Cython extensions are not in this revision yet. The table in [`CONTRIBUTING.md`](CONTRIBUTING.md) lists the modules that do exist.
+This revision has the skeleton and perception (capture, OCR, geometric UI detection, optional ONNX boxes). Still ahead: the local network, assumption hot-reload, text outputs, video, provenance, profiling, and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Limitations
 

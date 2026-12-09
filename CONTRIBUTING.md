@@ -42,8 +42,14 @@ CI runs the suite on Ubuntu and Windows, and a separate job builds the Cython ex
 | `stylus.config` | Workspace paths and CPU / RAM budgets. |
 | `stylus.session` | Chat transcript, training feedback, JSONL persistence, responder hook. |
 | `stylus.gui` | Tkinter window with a chat log and a separate training field. |
-| `stylus.runtime` | Starts background workers. Empty until later modules attach. |
+| `stylus.runtime` | Starts background workers. Under pytest, capture stays off. |
 | `stylus.safety` | Rejects writes that would leave `outputs/`. |
+| `stylus.perception.capture` | Full virtual-screen grab via mss, or a still image in tests. |
+| `stylus.perception.ocr` | Tesseract OCR. Missing binary becomes an explicit empty result. |
+| `stylus.perception.detect` | Geometric UI rectangles, plus an optional ONNX box model. |
+| `stylus.perception.store` | Timestamped observation JSONL and a compact JPEG. |
+| `stylus.perception.pipeline` | One grab, read, detect, and store cycle. |
+| `stylus.perception.service` | Periodic capture thread. Failures stay on the status line. |
 
 ## Reviews
 

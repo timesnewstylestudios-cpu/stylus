@@ -34,6 +34,13 @@ def build_parser() -> argparse.ArgumentParser:
     feedback = sub.add_parser("feedback", help="Record a training rating and a reason.")
     feedback.add_argument("--rating", required=True, help="good, less good, or bad.")
     feedback.add_argument("--why", required=True, help="Why this rating is fair.")
+    observe = sub.add_parser("observe", help="Capture one screen (or one image file) and store it.")
+    observe.add_argument(
+        "--image",
+        type=Path,
+        default=None,
+        help="Read this image instead of the live screen. Tests and headless runs use this.",
+    )
     return parser
 
 
@@ -63,6 +70,19 @@ def main(argv: list[str] | None = None) -> int:
             print(str(exc), file=sys.stderr)
             return 2
         print(f"recorded {item.rating} {item.id}")
+        return 0
+    if command == "observe":
+        from stylus.perception.pipeline import observe_once
+
+        try:
+            observation = observe_once(config, image_path=args.image)
+        except Exception as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        print(
+            f"{observation.id} ocr_available={observation.ocr_available} "
+            f"elements={len(observation.elements)} chars={len(observation.ocr_text)}"
+        )
         return 0
     parser.error(f"unknown command {command}")
     return 2

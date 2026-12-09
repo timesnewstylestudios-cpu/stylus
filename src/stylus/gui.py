@@ -45,6 +45,7 @@ class StylusApp:
         self._reload_transcript()
         self._refresh_status()
         self.root.protocol("WM_DELETE_WINDOW", self.close)
+        self.root.after(1000, self._poll_status)
 
     def _build(self) -> None:
         outer = tk.Frame(self.root, bg="#1e1f22", padx=14, pady=12)
@@ -268,6 +269,15 @@ class StylusApp:
 
     def _refresh_status(self) -> None:
         self.status.configure(text=self.session.status_line())
+
+    def _poll_status(self) -> None:
+        try:
+            if not int(self.root.winfo_exists()):
+                return
+            self._refresh_status()
+            self.root.after(1000, self._poll_status)
+        except tk.TclError:
+            return
 
     def close(self) -> None:
         for service in self.services:
