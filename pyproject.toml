@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stylus"
-version = "0.10.0"
+version = "0.11.0"
 description = "CPU-only self-learning desktop assistant. It observes, learns from what it is shown, and writes suggestions. It never injects input or edits code."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -37,6 +37,9 @@ dev = ["pytest>=8", "onnxruntime>=1.18", "onnx>=1.16"]
 onnx = ["onnxruntime>=1.18"]
 # Installed only when building the optional compiled extensions.
 cython = ["setuptools>=61", "cython>=3"]
+# MIT-licensed ARC-AGI-3 toolkit. JSON solving does not need it.
+# Not installed by CI. The toolkit's own dependency pin may upgrade Pillow.
+arc = ["arc-agi>=0.9"]
 
 [project.scripts]
 stylus = "stylus.cli:main"

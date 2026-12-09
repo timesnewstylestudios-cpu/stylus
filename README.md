@@ -136,6 +136,14 @@ A counted GEMM is compared with that ceiling and labeled as a measurement on thi
 
 On the development VM (Xeon, one thread, not an N4020) a cached float32 GEMM of n=256 reached **230 GFLOP/s** and a 32 MiB copy reached **34.3 GB/s**, ridge **6.7 FLOP/byte**. n=256 fits in cache, so the FLOP/s figure is an in-cache rate. Process RSS after that run was about 305 MiB, mostly the PyTorch library. Source: [`docs/measurements/roofline_vm.json`](docs/measurements/roofline_vm.json).
 
+## ARC-AGI
+
+`stylus arc score DIRECTORY` reads ARC-AGI-1/2 JSON tasks and scores them offline. The solver searches a small grid DSL, shortest program first, and keeps two guesses per test input. A guess counts only when every cell matches, including the height and width. The score is the mean over test outputs, which is the ARC Prize 2026 ARC-AGI-2 rule. A tiny ranker can break ties between equal-length programs. It starts at zero and is updated only from demonstration pairs, never from test outputs.
+
+`pip install -e ".[arc]"` adds the MIT-licensed `arc-agi` package, which is the ARC-AGI-3 game toolkit. JSON solving does not import it and does not open a network connection. `stylus arc toolkit` says whether it is installed. `python scripts/download_arc.py` fetches the public Apache-2.0 JSON files into `models/arc/` (not committed).
+
+On the public evaluation set, this DSL scored **0/167 test outputs (0.0%)** and **0/120 tasks**. On the public training set it scored **16/1076 (1.5%)**. Details: [`docs/measurements/arc_agi2_public.md`](docs/measurements/arc_agi2_public.md). That is not a leaderboard score.
+
 ## Cython
 
 Three hot paths have optional compiled versions: grayscale statistics, replay index sampling, and the video caption blend. `stylus.native.BACKEND` is `cython` when they imported and `python` otherwise. Results match. The extensions are not compiled with AVX flags, so a N4020 can load them. Windows build steps, including MSVC Build Tools, are in [`docs/windows_build.md`](docs/windows_build.md).
