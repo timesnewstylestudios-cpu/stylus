@@ -1,1 +1,86 @@
-# stylus
+# Stylus
+
+Stylus is a desktop assistant that watches the screen, reads what you type to it, and learns only from that. It writes suggestions. It does not act on them.
+
+**License: [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/legalcode).** The full legal text is in [`LICENSE`](LICENSE). You can copy, modify, and redistribute this project for any purpose, including commercial use, without asking permission.
+
+Stylus is a CPU-only program. It does not call OpenAI, Anthropic, Hugging Face, or any other hosted model API, and it does not download a language-model checkpoint. The language network, once this build includes it, starts from small random weights and is trained on chats, training-field feedback, on-screen text, and assumption files you edit.
+
+## What it will not do
+
+- It will not move the pointer, click, or press keys. There is no input-injection code.
+- It will not edit its own source or yours. Code ideas are text files under `outputs/code/`. You apply them yourself, if you want to.
+- It will not pretend a randomly initialized network is a fluent chatbot. Early replies are records, task trees, and explicit statements of what has not been learned yet.
+
+## Target machine
+
+The machine this is sized for is a laptop with an Intel Celeron N4020 (2 cores, 1.1 GHz base, no AVX) and 4 GB of RAM, running Windows. Default training bursts are short and stop around a 512 MB RAM budget for the process, leaving the rest of the 4 GB for Windows and the browser.
+
+Numbers published in `docs/measurements/` are measured on the computer that produced them. A figure from CI or from a development VM is not an N4020 measurement, and the write-up says so.
+
+## Run
+
+Python 3.12 or newer.
+
+```bash
+python -m pip install -e ".[dev]"
+stylus gui
+```
+
+Headless equivalents, used by tests and by scripts:
+
+```bash
+stylus chat "How would I speed up this loop?"
+stylus feedback --rating "less good" --why "You restated the question and stopped."
+```
+
+`--root` sets the workspace directory. The default is the current directory, or `STYLUS_ROOT` if that variable is set. Chat and feedback are appended to `data/chat.jsonl` and `data/feedback.jsonl`.
+
+![Chat window and the separate training field](docs/screenshots/gui_chat_training.png)
+
+The window has two separate writing areas:
+
+1. **Chat**, for tasks and questions.
+2. **Training feedback**, for a rating (`good`, `less good`, or `bad`) and the reason. That field is supervision. It is not another chat message.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `assumptions/` | One plain-text belief file per topic. Your edits override learned text. |
+| `outputs/code/` | Suggested diffs and rewrites. Never applied by Stylus. |
+| `outputs/docs/` | Step-by-step desktop actions Stylus would take, and does not take. |
+| `outputs/videos/1_known/` | Short videos of tasks it has evidence for. |
+| `outputs/videos/2_unseen_feasible/` | Tasks it has not seen, but whose pieces look available. |
+| `outputs/videos/3_speculative/` | Low-confidence illustrations. |
+| `outputs/videos/4_self_review/` | What it thinks it should improve, and why. |
+| `docs/screenshots/` | Pictures of the window and of generated videos. |
+| `docs/measurements/` | RAM, latency, and roofline numbers from a named machine. |
+
+## Status
+
+This revision is the skeleton: license, tests, CI, and the chat / training window. Capture, the local network, assumption hot-reload, file outputs, video, provenance, profiling, and Cython extensions are not in this revision yet. The table in [`CONTRIBUTING.md`](CONTRIBUTING.md) lists the modules that do exist.
+
+## Limitations
+
+These limits are part of the design, not temporary wording.
+
+- A network of about one million parameters, trained from scratch on the text one person shows it, learns slowly. It will not produce chatbot-quality English early, and it may never match a pretrained model of any size. Stylus is supposed to say when it is guessing and when a continuation was actually sampled from the local weights.
+- Continual learning with a replay buffer reduces forgetting. It does not remove it.
+- Screen reading depends on a local OCR binary and on a geometric UI detector. Both make mistakes. Optional ONNX weights, if you download them, are open-licensed perception models, not a language model.
+- Official PyTorch wheels are often compiled with AVX. The N4020 does not have AVX. The learning build detects that and can run a NumPy implementation of the same small network instead of loading a wheel that would crash.
+- Stylus can describe a click. It cannot perform one.
+- Suggested speedups are either measured on the machine that ran the snippet or labeled as estimates. A roofline comparison uses a micro-benchmark on that same machine (peak FLOP/s and a copy bandwidth), not a datasheet fantasy for the N4020.
+- Imagined video frames are synthesized drawings. They are marked on the picture. They are not evidence that the action happened.
+
+## Tests
+
+```bash
+pytest
+```
+
+On Linux the GUI test needs Tk and a display. CI runs it under Xvfb. Tests do not capture a physical screen; later perception tests use in-memory images.
+
+## Development
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/project_rules.md`](docs/project_rules.md). Windows notes for the optional Cython build are added with that build.

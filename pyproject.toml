@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stylus"
+version = "0.1.0"
+description = "CPU-only self-learning desktop assistant. It observes, learns from what it is shown, and writes suggestions. It never injects input or edits code."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "CC0-1.0"
+license-files = ["LICENSE"]
+authors = [{name = "Stylus contributors"}]
+keywords = ["assistant", "cpu", "learning", "desktop", "cc0"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Win32 (MS Windows)",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+# Installed only when building the optional compiled extensions.
+cython = ["setuptools>=61", "cython>=3"]
+
+[project.scripts]
+stylus = "stylus.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/timesnewstylestudios-cpu/stylus"
+License = "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-q", "--tb=short"]
