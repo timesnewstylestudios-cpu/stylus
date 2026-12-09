@@ -10,6 +10,8 @@ build/
 .ruff_cache/
 *.so
 *.pyd
+*.c
+!src/stylus/cython/*.pyx
 .coverage
 htmlcov/
 

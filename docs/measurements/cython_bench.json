@@ -1,0 +1,14 @@
+{
+  "host": "Linux-6.18.67+-x86_64-with-glibc2.39 | Intel(R) Xeon(R) Processor",
+  "not_the_target_machine": true,
+  "cython_built": true,
+  "image_stats_python_ms": 1.889,
+  "sample_python_ms": 79.768,
+  "blend_python_ms": 0.633,
+  "image_stats_cython_ms": 1.322,
+  "sample_cython_ms": 0.404,
+  "blend_cython_ms": 0.239,
+  "image_stats_speedup": 1.43,
+  "sample_speedup": 197.45,
+  "blend_speedup": 2.65
+}

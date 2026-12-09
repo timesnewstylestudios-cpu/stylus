@@ -13,6 +13,7 @@ import threading
 import uuid
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 from stylus.config import Config
@@ -36,6 +37,9 @@ class ObservationStore:
         self_output: bool = False,
     ) -> Observation:
         image = image.convert("RGB")
+        from stylus.native import image_stats
+
+        mean_luma, _std, edge_energy = image_stats(np.asarray(image.convert("L")))
         obs_id = uuid.uuid4().hex
         frame_path = self.frame_dir / f"{obs_id}.jpg"
         _save_jpeg(image, frame_path)
@@ -52,6 +56,8 @@ class ObservationStore:
             ocr_note=ocr.note,
             elements=[item.to_dict() for item in elements],
             self_output=self_output,
+            mean_luma=mean_luma,
+            edge_energy=edge_energy,
         )
         line = json.dumps(observation.to_dict(), ensure_ascii=False)
         with self._lock:
@@ -105,4 +111,6 @@ def _from_row(row: dict) -> Observation:
         ocr_note=str(row.get("ocr_note", "")),
         elements=list(row.get("elements", [])),
         self_output=bool(row.get("self_output", False)),
+        mean_luma=float(row.get("mean_luma", 0.0)),
+        edge_energy=float(row.get("edge_energy", 0.0)),
     )

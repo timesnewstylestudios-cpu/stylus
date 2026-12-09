@@ -12,6 +12,8 @@ import random
 import uuid
 from dataclasses import dataclass
 
+import numpy as np
+
 
 @dataclass
 class Example:
@@ -64,14 +66,11 @@ class ReplayBuffer:
         pool = [item for item in self.items if item.domain == domain] or list(self.items)
         if not pool or n <= 0:
             return []
-        recent_cut = max(1, len(pool) // 2)
-        recent = pool[-recent_cut:]
-        chosen: list[Example] = []
-        for index in range(n):
-            source = recent if index % 2 == 0 else pool
-            weights = [max(item.priority, 0.01) for item in source]
-            chosen.append(rng.choices(source, weights=weights, k=1)[0])
-        return chosen
+        from stylus.native import sample_indices
+
+        priorities = np.array([max(item.priority, 0.01) for item in pool], dtype=np.float64)
+        indices = sample_indices(priorities, n, rng.randrange(1, 2**31))
+        return [pool[int(index)] for index in indices]
 
     def domains(self) -> list[str]:
         return sorted({item.domain for item in self.items})

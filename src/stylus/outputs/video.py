@@ -150,7 +150,7 @@ def imagined_frame(size: tuple[int, int], caption: str, cursor: list[tuple[int, 
         tip_x, tip_y = cursor[-1]
         draw.polygon([(tip_x, tip_y), (tip_x + 16, tip_y + 6), (tip_x + 5, tip_y + 16)], fill=(255, 220, 60))
     _caption_bar(draw, size, caption)
-    return image
+    return _shade_caption(image)
 
 
 def real_frame(capture: Image.Image, size: tuple[int, int], caption: str) -> Image.Image:
@@ -163,7 +163,7 @@ def real_frame(capture: Image.Image, size: tuple[int, int], caption: str) -> Ima
     draw.rectangle((0, 0, 150, 28), fill=(16, 40, 24))
     draw.text((8, 6), "CAPTURE", fill=(190, 230, 190))
     _caption_bar(draw, size, caption)
-    return canvas
+    return _shade_caption(canvas)
 
 
 def frame_is_marked_imagined(image: Image.Image) -> bool:
@@ -178,6 +178,19 @@ def _caption_bar(draw: ImageDraw.ImageDraw, size: tuple[int, int], caption: str)
     width, height = size
     draw.rectangle((0, height - 44, width, height), fill=(0, 0, 0))
     draw.text((12, height - 30), caption[:140], fill=(235, 235, 235))
+
+
+def _shade_caption(image: Image.Image) -> Image.Image:
+    """Run the caption band through the hot-path blender. Alpha is small so the text stays readable."""
+
+    import numpy as np
+
+    from stylus.native import blend_bar
+
+    array = np.asarray(image).copy()
+    height = array.shape[0]
+    blend_bar(array, height - 44, height, 0, 0, 0, 0.15)
+    return Image.fromarray(array)
 
 
 def _storyboard(category: str, task: str, spec: VideoSpec, real_frames: list[Image.Image], notes: list[str]) -> list[Image.Image]:

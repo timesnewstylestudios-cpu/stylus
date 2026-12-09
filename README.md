@@ -136,9 +136,30 @@ A counted GEMM is compared with that ceiling and labeled as a measurement on thi
 
 On the development VM (Xeon, one thread, not an N4020) a cached float32 GEMM of n=256 reached **230 GFLOP/s** and a 32 MiB copy reached **34.3 GB/s**, ridge **6.7 FLOP/byte**. n=256 fits in cache, so the FLOP/s figure is an in-cache rate. Process RSS after that run was about 305 MiB, mostly the PyTorch library. Source: [`docs/measurements/roofline_vm.json`](docs/measurements/roofline_vm.json).
 
+## Cython
+
+Three hot paths have optional compiled versions: grayscale statistics, replay index sampling, and the video caption blend. `stylus.native.BACKEND` is `cython` when they imported and `python` otherwise. Results match. The extensions are not compiled with AVX flags, so a N4020 can load them. Windows build steps, including MSVC Build Tools, are in [`docs/windows_build.md`](docs/windows_build.md).
+
+```bash
+python -m pip install -e ".[cython]"
+python setup.py build_ext --inplace
+```
+
+`[project.optional-dependencies] cython` is setuptools and Cython. The build system requires `setuptools>=61`.
+
+On this VM (Xeon, not an N4020), best of 5 after a warmup, the same algorithm in both languages:
+
+| Hot path | Python | Cython | Ratio |
+| --- | --- | --- | --- |
+| Stats on a 1280×720 grayscale image | 1.89 ms | 1.32 ms | 1.43× |
+| 1000 replay draws from 4000 weights | 79.8 ms | 0.40 ms | about 197× |
+| Caption blend on 1280×720 | 0.63 ms | 0.24 ms | 2.65× |
+
+The stats path is already mostly NumPy, so Cython does not change it much. The sampler ratio is a Python loop against the same loop compiled, not against a vectorized NumPy search. Source: [`docs/measurements/cython_bench.json`](docs/measurements/cython_bench.json).
+
 ## Status
 
-This revision has the skeleton, perception, the local learner, assumption files, text outputs, video, provenance, and the profiler. Still ahead: Cython hot paths. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+The pieces described above are in the tree: capture, OCR, UI rectangles, the 326,865-parameter network and its NumPy twin, assumption files, text suggestions, four video folders, provenance, the profiler, and the optional Cython paths. What this program will not do is listed under Limitations. It is not a fluent chatbot, it does not click, and it does not edit code.
 
 ## Limitations
 
