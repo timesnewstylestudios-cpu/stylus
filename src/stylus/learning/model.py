@@ -41,8 +41,12 @@ def build_torch_model(seed: int = 0):
 
 
 def quantize_linear(model):
-    """Dynamic int8 for Linear layers. The GRU stays fp32; that is the part
-    PyTorch dynamic quantization does not cover usefully here."""
+    """Dynamic int8 for Linear layers. The GRU stays fp32.
+
+    On some CPUs the quantized linear kernel raises an illegal instruction
+    and kills the process. The NumPy backend never calls this. Callers that
+    must survive that crash should run it in a subprocess.
+    """
 
     import torch
     from torch import nn

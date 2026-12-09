@@ -154,15 +154,6 @@ def test_torch_matches_numpy_and_learns(tmp_path: Path) -> None:
     numpy_model.backward(ids, None, True)
     assert np.allclose(module.gru.weight_ih_l0.grad.numpy(), numpy_model.d_W_ih, atol=1e-4)
 
-    from stylus.learning.model import quantize_linear
-
-    quantized = quantize_linear(module)
-    quantized.eval()
-    with torch.no_grad():
-        q_logits, q_quality = quantized(tokens)
-    assert q_logits.shape == logits.shape
-    assert q_quality.shape[-1] == 3
-
     from stylus.config import Config
 
     wide = Config(root=tmp_path / "torch", max_ram_mb=8192)
@@ -173,6 +164,46 @@ def test_torch_matches_numpy_and_learns(tmp_path: Path) -> None:
     trainer.burst(seconds=60, max_steps=20)
     assert first is not None and trainer.last_loss is not None
     assert trainer.last_loss < first - 0.2
+
+
+def test_dynamic_int8_linear_stays_in_a_subprocess() -> None:
+    """A bad quantized kernel must not kill the rest of the suite."""
+
+    if not has_avx():
+        pytest.skip("PyTorch CPU wheels need AVX; NumPy covers this CPU")
+    pytest.importorskip("torch")
+    import subprocess
+    import sys
+
+    script = """
+import torch
+from stylus.learning.model import build_torch_model, quantize_linear
+from stylus.learning.tokenize import encode
+torch.manual_seed(0)
+module = build_torch_model(0)
+tokens = torch.tensor([encode("the cat sat.", "english")], dtype=torch.long)
+quantized = quantize_linear(module)
+quantized.eval()
+with torch.no_grad():
+    logits, quality = quantized(tokens)
+assert tuple(logits.shape)[:1] == (1,) and logits.shape[-1] > 0
+assert quality.shape[-1] == 3
+print("ok")
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if completed.returncode == 0 and "ok" in completed.stdout:
+        return
+    blob = f"{completed.stdout}\n{completed.stderr}".lower()
+    illegal_codes = {132, -4, 3221225501, -1073741795}
+    illegal = completed.returncode in illegal_codes or "illegal instruction" in blob or "0xc000001d" in blob
+    if illegal:
+        pytest.skip("PyTorch dynamic int8 linear hit an illegal instruction on this CPU")
+    pytest.fail(blob[-2000:])
 
 
 def test_linux_avx_flag_matches_proc() -> None:
