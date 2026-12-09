@@ -93,7 +93,6 @@ class RecordingResponder:
 def build_responder(config: Config) -> Responder:
     """Use the learning responder when that package exists, else record only."""
 
-    del config
     try:
         from stylus.learning.respond import LearningResponder
     except ImportError:
@@ -110,6 +109,10 @@ class Session:
         self.messages: list[ChatMessage] = []
         self.feedback: list[Feedback] = []
         self.status_provider: Callable[[], str] | None = None
+        self.on_feedback: Callable[[Feedback, Session], None] | None = None
+        attach = getattr(self.responder, "attach", None)
+        if attach is not None:
+            attach(self)
         config.ensure_dirs()
         self._load()
 
@@ -158,6 +161,8 @@ class Session:
         )
         self.feedback.append(item)
         self._append(self.feedback_path, item.to_json())
+        if self.on_feedback is not None:
+            self.on_feedback(item, self)
         return item
 
     def latest_stylus_message(self) -> ChatMessage | None:

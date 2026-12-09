@@ -50,6 +50,16 @@ CI runs the suite on Ubuntu and Windows, and a separate job builds the Cython ex
 | `stylus.perception.store` | Timestamped observation JSONL and a compact JPEG. |
 | `stylus.perception.pipeline` | One grab, read, detect, and store cycle. |
 | `stylus.perception.service` | Periodic capture thread. Failures stay on the status line. |
+| `stylus.cpuflags` | AVX check. Chooses PyTorch or NumPy before importing PyTorch. |
+| `stylus.learning.tokenize` | Byte tokenizer and domain / rating markers. |
+| `stylus.learning.model` | PyTorch GRU, 326,865 parameters, random init. |
+| `stylus.learning.model_numpy` | Same network and a hand-written training step for CPUs without AVX. |
+| `stylus.learning.replay` | Fixed buffer. Recent half is kept; older items drop by lowest priority. |
+| `stylus.learning.decompose` | Symbolic task tree. Confidence is a planner prior. |
+| `stylus.learning.trainer` | Short online bursts, RAM ceiling, checkpoints under `data/`. |
+| `stylus.learning.respond` | Chat reply: the tree, then a sample only after the loss threshold. |
+| `stylus.learning.ingest` | OCR text becomes an example. `self_output` observations do not. |
+| `stylus.learning.service` | Background bursts so the window does not wait on a step. |
 
 ## Reviews
 
