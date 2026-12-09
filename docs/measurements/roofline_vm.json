@@ -1,0 +1,12 @@
+{
+  "host": "Linux-6.18.67+-x86_64-with-glibc2.39 | Intel(R) Xeon(R) Processor",
+  "device": "torch.mm float32, 1 thread",
+  "peak_gflops": 230.491,
+  "bandwidth_gbs": 34.343,
+  "ridge_flops_per_byte": 6.711,
+  "matmul_n": 256,
+  "copy_mib": 32.0,
+  "not_the_target_machine": true,
+  "rss_mb_after": 304.5,
+  "method": "best of 3 after one warmup. GEMM is 2*n**3 float32 operations at n=256, which fits in cache, so this is an in-cache rate rather than a large-problem rate. Bandwidth counts a copy as read plus write of 32 MiB. One thread. This host is not an Intel Celeron N4020."
+}

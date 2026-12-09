@@ -70,6 +70,9 @@ CI runs the suite on Ubuntu and Windows, and a separate job builds the Cython ex
 | `stylus.provenance.mark` | 4×4 block watermark. Checked after the mp4 encode. |
 | `stylus.provenance.recognize` | Header, watermark, and registry. A match is not new outside text. |
 | `stylus.provenance.review` | Rating plus a recognized output becomes a self-review example. |
+| `stylus.optimize.roofline` | GEMM peak and copy bandwidth measured on this host. |
+| `stylus.optimize.profile` | cProfile in a subprocess with a timeout. |
+| `stylus.optimize.report` | Writes the profile, the limits, and a pointer at the suggestion. |
 
 ## Reviews
 

@@ -56,6 +56,9 @@ def build_parser() -> argparse.ArgumentParser:
     ingest.add_argument("path", type=Path)
     ingest.add_argument("--rating", default=None)
     ingest.add_argument("--why", default="")
+    profile = sub.add_parser("profile", help="Profile a file and write a report. Does not modify it.")
+    profile.add_argument("path", type=Path)
+    profile.add_argument("--function", default=None)
     return parser
 
 
@@ -145,6 +148,19 @@ def main(argv: list[str] | None = None) -> int:
             print("not a Stylus output", file=sys.stderr)
             return 2
         print(text)
+        return 0
+    if command == "profile":
+        from stylus.optimize.report import write_profile_report
+
+        if not args.path.is_file():
+            print(f"not a file: {args.path}", file=sys.stderr)
+            return 2
+        before = args.path.read_bytes()
+        written = write_profile_report(config, args.path, function=args.function)
+        if args.path.read_bytes() != before:
+            print("refusing to continue: the source file changed", file=sys.stderr)
+            return 1
+        print(written)
         return 0
     parser.error(f"unknown command {command}")
     return 2

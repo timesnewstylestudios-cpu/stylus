@@ -128,9 +128,17 @@ Every text file starts with `# stylus-output-v1`, an id, and a sha256 of the bod
 
 `stylus ingest path --rating bad --why "..."` recognizes that file. The text is not treated as new outside information. The rating and the reason become a self-review example: what was most important, and what was less so. The same happens when OCR or a frame watermark shows our own output on screen: the observation is flagged `self_output` and is not added to the ordinary text examples. A later training-field rating attaches to that recognition.
 
+## Profiling
+
+`stylus profile file.py` runs a zero-argument function under `cProfile` in a subprocess and writes `outputs/code/<name>.profile.txt`. The source file is not modified. The report includes a micro-benchmark of this machine: float32 GEMM peak and a copy bandwidth, plus the ridge point (peak FLOP/s divided by bandwidth). If the code has no flop count Stylus can actually count, the report says the roofline fraction is not applicable. It does not invent one.
+
+A counted GEMM is compared with that ceiling and labeled as a measurement on this host, not on an N4020.
+
+On the development VM (Xeon, one thread, not an N4020) a cached float32 GEMM of n=256 reached **230 GFLOP/s** and a 32 MiB copy reached **34.3 GB/s**, ridge **6.7 FLOP/byte**. n=256 fits in cache, so the FLOP/s figure is an in-cache rate. Process RSS after that run was about 305 MiB, mostly the PyTorch library. Source: [`docs/measurements/roofline_vm.json`](docs/measurements/roofline_vm.json).
+
 ## Status
 
-This revision has the skeleton, perception, the local learner, assumption files, text outputs, video, and provenance. Still ahead: the profiler and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+This revision has the skeleton, perception, the local learner, assumption files, text outputs, video, provenance, and the profiler. Still ahead: Cython hot paths. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Limitations
 
