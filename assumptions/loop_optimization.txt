@@ -1,0 +1,7 @@
+# stylus-assumption
+# aspect: loop_optimization
+# confidence: 0.30
+# source: initial
+# locked: false
+
+Measure a loop before suggesting a change. If the suggested version was not timed, the speedup is an estimate and has to be labeled as one.

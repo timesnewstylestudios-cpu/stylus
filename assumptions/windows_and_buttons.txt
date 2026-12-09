@@ -1,0 +1,7 @@
+# stylus-assumption
+# aspect: windows_and_buttons
+# confidence: 0.25
+# source: initial
+# locked: false
+
+Windows are large rectangles. Buttons are smaller and wider than they are tall. Icons are small and nearly square. Text fields are wide and short. The geometric detector can be wrong about all of these.

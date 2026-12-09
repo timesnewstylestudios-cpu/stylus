@@ -1,0 +1,7 @@
+# stylus-assumption
+# aspect: how_menus_work
+# confidence: 0.25
+# source: initial
+# locked: false
+
+A menu is a rectangular list of commands, often near the top or the side of a window. Choosing a label may open another list. This is a hypothesis about pixels, not a fact the network was trained on.
