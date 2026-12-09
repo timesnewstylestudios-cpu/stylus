@@ -97,9 +97,19 @@ A watcher polls the directory every 0.2 seconds. When a file changes and Stylus 
 
 Chat replies quote assumptions whose words overlap the message, and they say when an assumption is locked.
 
+## Text outputs
+
+`stylus suggest file.py` reads the file and writes `outputs/code/<name>.suggestion.txt`. The source file is not modified. The suggestion Stylus knows how to draft is a loop that builds a string with `+` after `name = ""`: collect the pieces and `join` them. When that pattern is present, a speedup is measured on a small harness in this process and labeled as such. It is not a timing of the whole file and not an N4020 number. On the development VM, CPython 3.12, that harness (8000 one-character concatenations, best of 4) was about **1.3×** in favor of `join`. CPython can resize an unshared string in place, so the textbook quadratic gap does not show up. The suggestion file reports the ratio from the run that produced it. Other notes, such as `range(len(...))`, say that the speedup was not measured.
+
+`stylus document "export the report"` writes `outputs/docs/<task>.txt`. The file lists the task tree, any OCR text and UI boxes from the latest observation, and the steps a person would take. Every step says it was not performed.
+
+Both files start with a `stylus-output-v1` header (id, sha256 of the body, kind, time). The same record is appended to `outputs/registry.jsonl`.
+
+A chat message that names an existing `.py` file or talks about a button, menu, or window writes the same files and says where they went.
+
 ## Status
 
-This revision has the skeleton, perception, the local learner, and assumption files with hot reload. Still ahead: text outputs, video, provenance, profiling, and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+This revision has the skeleton, perception, the local learner, assumption files, and text outputs. Still ahead: video, provenance recognition, profiling, and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Limitations
 

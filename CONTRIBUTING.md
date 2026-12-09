@@ -62,6 +62,10 @@ CI runs the suite on Ubuntu and Windows, and a separate job builds the Cython ex
 | `stylus.learning.service` | Background bursts so the window does not wait on a step. |
 | `stylus.assumptions.book` | Parse assumption files. User edits lock an aspect. |
 | `stylus.assumptions.watcher` | Poll the directory and reload. Own writes are not user edits. |
+| `stylus.outputs.provenance` | Header and registry row for every text file Stylus writes. |
+| `stylus.outputs.suggest` | Read-only code suggestion. String-concat loops get a harness timing. |
+| `stylus.outputs.actions` | Desktop steps that are explicitly not performed. |
+| `stylus.outputs.dispatch` | Chat hook that writes those files and names the paths. |
 
 ## Reviews
 

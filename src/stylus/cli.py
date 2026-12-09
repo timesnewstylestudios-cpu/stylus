@@ -41,6 +41,10 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Read this image instead of the live screen. Tests and headless runs use this.",
     )
+    suggest = sub.add_parser("suggest", help="Write a code suggestion. Does not modify the file.")
+    suggest.add_argument("path", type=Path)
+    document = sub.add_parser("document", help="Write desktop steps that will not be performed.")
+    document.add_argument("task")
     return parser
 
 
@@ -83,6 +87,26 @@ def main(argv: list[str] | None = None) -> int:
             f"{observation.id} ocr_available={observation.ocr_available} "
             f"elements={len(observation.elements)} chars={len(observation.ocr_text)}"
         )
+        return 0
+    if command == "suggest":
+        from stylus.outputs.suggest import suggest_file
+
+        if not args.path.is_file():
+            print(f"not a file: {args.path}", file=sys.stderr)
+            return 2
+        before = args.path.read_bytes()
+        suggestion = suggest_file(config, args.path)
+        if args.path.read_bytes() != before:
+            print("refusing to continue: the source file changed", file=sys.stderr)
+            return 1
+        print(suggestion.path)
+        return 0
+    if command == "document":
+        from stylus.outputs.actions import latest_observation_text, write_action_doc
+
+        ocr_text, elements = latest_observation_text(config)
+        path = write_action_doc(config, args.task, elements, ocr_text)
+        print(path)
         return 0
     parser.error(f"unknown command {command}")
     return 2

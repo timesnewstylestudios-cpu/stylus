@@ -37,6 +37,11 @@ class LearningResponder:
             "",
             self._model_note(domain, user_text),
         ]
+        from stylus.outputs.dispatch import produce
+
+        notes = produce(self.trainer.config, user_text)
+        if notes:
+            lines.extend(["", notes])
         return "\n".join(lines)
 
     def _assumption_lines(self, user_text: str) -> str:
