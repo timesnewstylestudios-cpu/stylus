@@ -163,7 +163,11 @@ def test_torch_matches_numpy_and_learns(tmp_path: Path) -> None:
     assert q_logits.shape == logits.shape
     assert q_quality.shape[-1] == 3
 
-    trainer = Trainer(load_config(tmp_path / "torch"), backend="torch", seed=0)
+    from stylus.config import Config
+
+    wide = Config(root=tmp_path / "torch", max_ram_mb=8192)
+    wide.ensure_dirs()
+    trainer = Trainer(wide, backend="torch", seed=0)
     trainer.observe("the cat sat on the mat. " * 3, "english", "chat")
     first = trainer.burst(seconds=30, max_steps=1)["loss"]
     trainer.burst(seconds=60, max_steps=20)

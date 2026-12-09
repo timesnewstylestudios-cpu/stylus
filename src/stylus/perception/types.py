@@ -62,6 +62,8 @@ class Observation:
     ocr_note: str
     elements: list[dict[str, object]] = field(default_factory=list)
     self_output: bool = False
+    mean_luma: float = 0.0
+    edge_energy: float = 0.0
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)

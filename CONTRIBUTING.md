@@ -26,7 +26,7 @@ Python 3.12+. Tk is in the standard library, but Linux distributions often packa
 python -m pip install -e ".[cython]"
 ```
 
-The `cython` extra installs setuptools and Cython. Building the extensions is documented with the extension code, including MSVC Build Tools on Windows.
+The `cython` extra installs setuptools and Cython. Building the extensions, including MSVC Build Tools on Windows, is in [`docs/windows_build.md`](docs/windows_build.md).
 
 ## Tests
 
@@ -73,6 +73,9 @@ CI runs the suite on Ubuntu and Windows, and a separate job builds the Cython ex
 | `stylus.optimize.roofline` | GEMM peak and copy bandwidth measured on this host. |
 | `stylus.optimize.profile` | cProfile in a subprocess with a timeout. |
 | `stylus.optimize.report` | Writes the profile, the limits, and a pointer at the suggestion. |
+| `stylus.native` | Picks Cython or the pure Python hot paths. |
+| `stylus.pure.*` | Python implementations of stats, sampling, and bar blend. |
+| `stylus.cython.*` | Matching Cython sources, built by `setup.py`. |
 
 ## Reviews
 
