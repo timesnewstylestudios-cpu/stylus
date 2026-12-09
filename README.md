@@ -107,9 +107,24 @@ Both files start with a `stylus-output-v1` header (id, sha256 of the body, kind,
 
 A chat message that names an existing `.py` file or talks about a button, menu, or window writes the same files and says where they went.
 
+## Video
+
+`stylus video "open the export menu"` writes four short mp4 files:
+
+| Folder | What it is |
+| --- | --- |
+| `outputs/videos/1_known/` | Stored captures when any exist, plus a drawn cursor path. |
+| `outputs/videos/2_unseen_feasible/` | Not seen, but the planner's prior is at least 0.40. |
+| `outputs/videos/3_speculative/` | Not seen, and the prior is lower than that. |
+| `outputs/videos/4_self_review/` | What needs work, what mattered more, and what mattered less. |
+
+Default size is 1280×720 at 4 fps, and a clip is capped at 45 seconds of content (under 60). Drawn frames have a red banner, `IMAGINED FRAME — NOT A CAPTURE`, and a red border.
+
+![Imagined frame with a drawn pointer path](docs/screenshots/imagined_frame.png) Letterboxed captures are labeled `CAPTURE` and do not get that banner. A sibling `.txt` file carries the `stylus-output-v1` header. Nothing in the video was clicked or typed.
+
 ## Status
 
-This revision has the skeleton, perception, the local learner, assumption files, and text outputs. Still ahead: video, provenance recognition, profiling, and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+This revision has the skeleton, perception, the local learner, assumption files, text outputs, and the four video categories. Still ahead: provenance recognition, profiling, and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Limitations
 

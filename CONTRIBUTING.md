@@ -66,6 +66,7 @@ CI runs the suite on Ubuntu and Windows, and a separate job builds the Cython ex
 | `stylus.outputs.suggest` | Read-only code suggestion. String-concat loops get a harness timing. |
 | `stylus.outputs.actions` | Desktop steps that are explicitly not performed. |
 | `stylus.outputs.dispatch` | Chat hook that writes those files and names the paths. |
+| `stylus.outputs.video` | Four mp4 categories. Imagined frames carry a red banner. |
 
 ## Reviews
 

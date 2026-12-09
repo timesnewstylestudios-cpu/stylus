@@ -45,6 +45,13 @@ def build_parser() -> argparse.ArgumentParser:
     suggest.add_argument("path", type=Path)
     document = sub.add_parser("document", help="Write desktop steps that will not be performed.")
     document.add_argument("task")
+    video = sub.add_parser("video", help="Write short mp4 illustrations. Does not perform the actions.")
+    video.add_argument("task")
+    video.add_argument(
+        "--category",
+        choices=["1_known", "2_unseen_feasible", "3_speculative", "4_self_review", "all"],
+        default="all",
+    )
     return parser
 
 
@@ -106,6 +113,22 @@ def main(argv: list[str] | None = None) -> int:
 
         ocr_text, elements = latest_observation_text(config)
         path = write_action_doc(config, args.task, elements, ocr_text)
+        print(path)
+        return 0
+    if command == "video":
+        from stylus.outputs.video import generate_all, generate_video, load_recent_frames
+
+        if args.category == "all":
+            paths = generate_all(config, args.task)
+            for category, path in paths.items():
+                print(f"{category} {path}")
+            return 0
+        path = generate_video(
+            config,
+            args.category,
+            args.task,
+            real_frames=load_recent_frames(config) if args.category == "1_known" else [],
+        )
         print(path)
         return 0
     parser.error(f"unknown command {command}")
