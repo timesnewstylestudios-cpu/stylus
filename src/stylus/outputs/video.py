@@ -12,6 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+import uuid
+
 import imageio.v2 as imageio
 import numpy as np
 from PIL import Image, ImageDraw
@@ -19,6 +21,7 @@ from PIL import Image, ImageDraw
 from stylus.config import Config
 from stylus.learning.decompose import decompose, planner_confidence
 from stylus.outputs.provenance import write_stamped
+from stylus.provenance.mark import embed_mark
 from stylus.perception.store import ObservationStore
 
 CATEGORIES = (
@@ -76,6 +79,8 @@ def generate_video(
     frames = _storyboard(category, task, spec, real_frames or [], notes or [])
     if len(frames) > spec.frame_count:
         frames = frames[: spec.frame_count]
+    ident = uuid.uuid4().hex
+    frames = [embed_mark(frame, ident) for frame in frames]
     folder = config.videos_dir / category
     folder.mkdir(parents=True, exist_ok=True)
     # The mp4 itself is binary. A sibling text file carries the provenance header.
@@ -85,9 +90,10 @@ def generate_video(
         f"videos/{category}/{slug}.txt",
         _note_body(category, task, spec, len(frames)),
         kind="video_note",
+        ident=ident,
     )
     video_path = note_path.with_suffix(".mp4")
-    _write_mp4(video_path, frames, spec.fps)
+    _write_mp4(video_path, frames, spec.fps, comment=f"stylus-output-v1 id={ident}")
     return video_path
 
 
@@ -210,14 +216,17 @@ def _storyboard(category: str, task: str, spec: VideoSpec, real_frames: list[Ima
     return frames
 
 
-def _write_mp4(path: Path, frames: list[Image.Image], fps: int) -> None:
+def _write_mp4(path: Path, frames: list[Image.Image], fps: int, comment: str = "") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    params = ["-pix_fmt", "yuv420p", "-crf", "18"]
+    if comment:
+        params.extend(["-metadata", f"comment={comment}"])
     writer = imageio.get_writer(
         path,
         fps=fps,
         codec="libx264",
         macro_block_size=1,
-        ffmpeg_params=["-pix_fmt", "yuv420p"],
+        ffmpeg_params=params,
     )
     try:
         for frame in frames:

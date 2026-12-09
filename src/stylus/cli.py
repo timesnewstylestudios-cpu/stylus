@@ -52,6 +52,10 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["1_known", "2_unseen_feasible", "3_speculative", "4_self_review", "all"],
         default="all",
     )
+    ingest = sub.add_parser("ingest", help="Recognize one of Stylus's own files and review it.")
+    ingest.add_argument("path", type=Path)
+    ingest.add_argument("--rating", default=None)
+    ingest.add_argument("--why", default="")
     return parser
 
 
@@ -130,6 +134,17 @@ def main(argv: list[str] | None = None) -> int:
             real_frames=load_recent_frames(config) if args.category == "1_known" else [],
         )
         print(path)
+        return 0
+    if command == "ingest":
+        from stylus.learning.trainer import Trainer
+        from stylus.provenance.review import ingest_shown_path
+
+        trainer = getattr(session.responder, "trainer", None) or Trainer(config)
+        text = ingest_shown_path(config, trainer, args.path, rating=args.rating, why=args.why)
+        if text is None:
+            print("not a Stylus output", file=sys.stderr)
+            return 2
+        print(text)
         return 0
     parser.error(f"unknown command {command}")
     return 2

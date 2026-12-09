@@ -55,6 +55,11 @@ def start_services(config: Config, session: Session) -> list[Service]:
             from stylus.learning.ingest import ingest_observation
 
             def sink(observation, trainer=trainer):
+                if observation.self_output:
+                    from stylus.provenance.recognize import match_text
+
+                    trainer.last_shown = match_text(observation.ocr_text, config)
+                    return
                 ingest_observation(trainer, observation)
 
         capture = CaptureService(config, session, on_observation=sink)

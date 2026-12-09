@@ -33,6 +33,7 @@ class ObservationStore:
         image: Image.Image,
         ocr: OCRResult,
         elements: list[UIElement],
+        self_output: bool = False,
     ) -> Observation:
         image = image.convert("RGB")
         obs_id = uuid.uuid4().hex
@@ -50,7 +51,7 @@ class ObservationStore:
             ocr_engine=ocr.engine,
             ocr_note=ocr.note,
             elements=[item.to_dict() for item in elements],
-            self_output=False,
+            self_output=self_output,
         )
         line = json.dumps(observation.to_dict(), ensure_ascii=False)
         with self._lock:

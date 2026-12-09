@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stylus"
-version = "0.6.0"
+version = "0.7.0"
 description = "CPU-only self-learning desktop assistant. It observes, learns from what it is shown, and writes suggestions. It never injects input or edits code."
 readme = "README.md"
 requires-python = ">=3.12"
