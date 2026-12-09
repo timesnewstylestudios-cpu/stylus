@@ -13,7 +13,8 @@ def test_chat_and_feedback_commands(tmp_path: Path, capsys: pytest.CaptureFixtur
     code = main(["--root", str(tmp_path), "chat", "Note this sentence."])
     assert code == 0
     printed = capsys.readouterr().out
-    assert "No language model is loaded" in printed
+    assert "Task tree" in printed
+    assert "withheld" in printed
 
     code = main(
         [

@@ -15,10 +15,17 @@ from stylus.session import Session
 
 
 class CaptureService:
-    def __init__(self, config: Config, session: Session, pipeline: PerceptionPipeline | None = None) -> None:
+    def __init__(
+        self,
+        config: Config,
+        session: Session,
+        pipeline: PerceptionPipeline | None = None,
+        on_observation=None,
+    ) -> None:
         self.config = config
         self.session = session
         self.pipeline = pipeline if pipeline is not None else PerceptionPipeline(config)
+        self.on_observation = on_observation
         self.interval = config.capture_interval_seconds
         self.seen = 0
         self.last_id = ""
@@ -43,6 +50,8 @@ class CaptureService:
         self.last_error = ""
         self.seen += 1
         self.last_id = observation.id
+        if self.on_observation is not None:
+            self.on_observation(observation)
         return observation
 
     def start(self) -> None:

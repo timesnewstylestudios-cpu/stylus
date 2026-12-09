@@ -77,9 +77,21 @@ A timing run on the development VM (not the N4020) is in [`docs/measurements/per
 
 ![Geometric detector on a drawn UI](docs/screenshots/ui_detection.png)
 
+## Learning
+
+The language network is one GRU layer with byte embeddings: **326,865 parameters**, created at random. It is not pretrained. Chat text, OCR text, and training-field feedback are what it sees. A replay buffer keeps older examples; the newest half is protected and a high-priority older example is preferred over a new low-priority one when something has to be dropped.
+
+A reply always includes a task tree. The tree is produced by splitting the sentence and expanding a short checklist for the domain (English, AI/ML words the user actually used, Python speed, desktop actions, or anything else). Those confidence numbers are planner priors. They are not sampled from the network.
+
+The network's own continuation is withheld until it has taken at least 30 steps, seen at least 8 examples, and the last loss is under 2.5. Before that, the reply says the sample was withheld. Marking a reply **bad** trains the quality head and does not teach the language head to imitate that reply.
+
+PyTorch is used when the CPU has AVX. The Celeron N4020 does not. Official PyTorch wheels are built with AVX (the wheel on the development VM reports AVX-512) and are not safe to import there, so that machine uses the NumPy implementation of the same network. Force either path with `STYLUS_BACKEND=numpy` or `STYLUS_BACKEND=torch`. Training bursts default to 2 seconds (`STYLUS_TRAIN_BURST_SECONDS`) and stop when the process RSS passes `STYLUS_MAX_RAM_MB` (default 512). PyTorch is limited to one thread.
+
+On the development VM (not an N4020), building the PyTorch model raised process RSS from 31 MiB to **366 MiB**. The NumPy model, in a process that did not import PyTorch, was **40.5 MiB**. A training step on the short sentence above was 9.8 ms (PyTorch) and 18.6 ms (NumPy) on that Xeon. Details: [`docs/measurements/learning_vm.md`](docs/measurements/learning_vm.md).
+
 ## Status
 
-This revision has the skeleton and perception (capture, OCR, geometric UI detection, optional ONNX boxes). Still ahead: the local network, assumption hot-reload, text outputs, video, provenance, profiling, and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+This revision has the skeleton, perception, and the local learner (task trees, replay, online updates, int8 head). Still ahead: assumption hot-reload, text outputs, video, provenance, profiling, and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Limitations
 

@@ -34,7 +34,8 @@ def test_chat_and_training_are_separate_widgets(tmp_path: Path) -> None:
         app._on_send()
         visible = app.chat_log.get("1.0", "end")
         assert "Where is the export button?" in visible
-        assert "No language model is loaded" in visible
+        assert "Task tree" in visible
+        assert "withheld" in visible
         assert session.messages[-1].role == "stylus"
 
         app._rating.set("bad")

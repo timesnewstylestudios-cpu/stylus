@@ -1,0 +1,31 @@
+{
+  "measured_at": "2026-12-09T12:40:00+00:00",
+  "host": "Linux-6.18.67+-x86_64-with-glibc2.39 | Intel(R) Xeon(R) Processor",
+  "not_the_target_machine": true,
+  "target_machine": "Intel Celeron N4020, 2 cores, 1.1 GHz, no AVX, 4 GB RAM",
+  "param_count": 326865,
+  "weight_bytes_fp32": 1307460,
+  "architecture": "1-layer GRU, hidden 192, byte vocab 270, next-byte head, 3-way quality head",
+  "torch_threads": 1,
+  "torch": {
+    "rss_mb_before_import": 31.2,
+    "rss_mb_after_model": 365.9,
+    "rss_mb_after_10_steps": 415.7,
+    "ms_per_step": 9.8,
+    "ten_steps_seconds": 0.098,
+    "loss_after_warmup_plus_10_steps": 4.635,
+    "note": "Most of the RSS is the PyTorch library, not the 1.3 MB of weights. This wheel reports AVX-512 and must not be imported on an N4020."
+  },
+  "numpy": {
+    "rss_mb_before_import": 13.8,
+    "rss_mb_after_import": 31.0,
+    "rss_mb_after_model": 40.5,
+    "rss_mb_after_5_steps": 49.7,
+    "ms_per_step": 18.6,
+    "ten_steps_seconds": 0.186,
+    "loss_after_warmup_plus_10_steps": 5.537,
+    "note": "Same network, hand-written Adam. Measured on this Xeon, not on an N4020. This is the path an N4020 can run. Expect the milliseconds per step to be higher there; the RSS is a property of this process and is the relevant memory figure."
+  },
+  "sequence": "the cat sat on the mat. repeated 3 times, under 96 tokens, batch size 1",
+  "method": "time.perf_counter around Trainer.burst of 10 steps after one warmup step. RSS is VmRSS. NumPy RSS was measured in a fresh process that did not import PyTorch."
+}

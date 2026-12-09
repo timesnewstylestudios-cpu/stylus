@@ -40,10 +40,24 @@ def start_services(config: Config, session: Session) -> list[Service]:
     if os.environ.get("PYTEST_CURRENT_TEST"):
         return []
     services: list[Service] = []
+    trainer = getattr(session.responder, "trainer", None)
+    if trainer is not None and module_available("stylus.learning.service"):
+        from stylus.learning.service import LearningService
+
+        learning = LearningService(config, session, trainer)
+        learning.start()
+        services.append(learning)
     if module_available("stylus.perception.service"):
         from stylus.perception.service import CaptureService
 
-        service = CaptureService(config, session)
-        service.start()
-        services.append(service)
+        sink = None
+        if trainer is not None and module_available("stylus.learning.ingest"):
+            from stylus.learning.ingest import ingest_observation
+
+            def sink(observation, trainer=trainer):
+                ingest_observation(trainer, observation)
+
+        capture = CaptureService(config, session, on_observation=sink)
+        capture.start()
+        services.append(capture)
     return services

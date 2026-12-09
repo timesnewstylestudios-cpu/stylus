@@ -20,6 +20,10 @@ _FORBIDDEN = (
     "pywinauto",
     "xdotool",
     "nircmd",
+    "api.openai.com",
+    "api.anthropic.com",
+    "api-inference.huggingface.co",
+    "generativelanguage.googleapis.com",
 )
 
 

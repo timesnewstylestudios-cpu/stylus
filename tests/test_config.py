@@ -13,6 +13,7 @@ def test_layout_and_idle_runtime(tmp_path: Path) -> None:
     assert (tmp_path / "outputs" / "videos" / "4_self_review").is_dir()
     assert (tmp_path / "assumptions").is_dir()
     assert module_available("stylus.session")
-    assert module_available("stylus.learning.respond") is False
+    assert module_available("stylus.learning.respond")
     session = Session(config)
+    # pytest sets PYTEST_CURRENT_TEST, so the window's background workers stay off.
     assert start_services(config, session) == []
