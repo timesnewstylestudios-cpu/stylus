@@ -1,0 +1,24 @@
+{
+  "measured_at": "2026-12-09T12:32:58+00:00",
+  "host": "Linux-6.18.67+-x86_64-with-glibc2.39 | Intel(R) Xeon(R) Processor",
+  "not_the_target_machine": true,
+  "target_machine": "Intel Celeron N4020, 2 cores, 1.1 GHz, 4 GB RAM, Windows",
+  "image": "1280x720 synthetic UI, drawn rectangles, not a photograph",
+  "opencv_threads": 1,
+  "elements_found": 4,
+  "detect_ms": {
+    "repeats": 5,
+    "min_ms": 4.95,
+    "median_ms": 5.5,
+    "max_ms": 5.58
+  },
+  "ocr": {
+    "repeats": 3,
+    "min_ms": 106.07,
+    "median_ms": 106.68,
+    "max_ms": 110.86,
+    "note": "tesseract psm 11 on the synthetic 1280x720 scene"
+  },
+  "rss_mb_after": 96.2,
+  "method": "time.perf_counter around detect_ui and TesseractOCR.read, after one unrecorded warmup call. RSS is VmRSS of this process after the loops, including the Python interpreter and libraries."
+}

@@ -8,6 +8,7 @@ installed and fails to import is not hidden.
 from __future__ import annotations
 
 import importlib.util
+import os
 from typing import Protocol
 
 from stylus.config import Config
@@ -27,7 +28,22 @@ def module_available(name: str) -> bool:
 
 
 def start_services(config: Config, session: Session) -> list[Service]:
-    """Start whatever background workers this installation includes."""
+    """Start whatever background workers this installation includes.
 
-    del config, session
-    return []
+    Tests set ``PYTEST_CURRENT_TEST``. Capture is not started then, so a
+    widget test does not grab a display. ``STYLUS_NO_CAPTURE=1`` does the
+    same for a manual run.
+    """
+
+    if os.environ.get("STYLUS_NO_CAPTURE") == "1":
+        return []
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return []
+    services: list[Service] = []
+    if module_available("stylus.perception.service"):
+        from stylus.perception.service import CaptureService
+
+        service = CaptureService(config, session)
+        service.start()
+        services.append(service)
+    return services
