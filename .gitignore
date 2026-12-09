@@ -1,0 +1,34 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.so
+*.pyd
+.coverage
+htmlcov/
+
+# Runtime state. The directory is kept; captured bytes are not source.
+data/*
+!data/.gitkeep
+inbox/*
+!inbox/.gitkeep
+
+# Generated artifacts. Layout placeholders stay tracked.
+outputs/code/*
+!outputs/code/.gitkeep
+outputs/docs/*
+!outputs/docs/.gitkeep
+outputs/videos/**/*.mp4
+outputs/registry.jsonl
+
+# Optional weights and checkpoints. Download scripts fetch these; do not commit them.
+*.onnx
+*.pt
+*.npz
+models/
