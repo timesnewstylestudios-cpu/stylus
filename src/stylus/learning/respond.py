@@ -104,4 +104,10 @@ class LearningResponder:
             stylus_text=stylus_text,
             source_id=item.id,
         )
+        shown = getattr(self.trainer, "last_shown", None)
+        if shown is not None:
+            from stylus.provenance.review import review_output
+
+            review_output(self.trainer, shown, item.rating, item.why)
+            self.trainer.last_shown = None
         self.trainer.request_burst()

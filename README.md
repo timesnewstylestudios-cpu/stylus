@@ -122,9 +122,15 @@ Default size is 1280×720 at 4 fps, and a clip is capped at 45 seconds of conten
 
 ![Imagined frame with a drawn pointer path](docs/screenshots/imagined_frame.png) Letterboxed captures are labeled `CAPTURE` and do not get that banner. A sibling `.txt` file carries the `stylus-output-v1` header. Nothing in the video was clicked or typed.
 
+## Provenance
+
+Every text file starts with `# stylus-output-v1`, an id, and a sha256 of the body. The same row is appended to `outputs/registry.jsonl`. Video frames carry a block watermark (`STYL` plus the first 4 bytes of the id) that is checked after the mp4 is encoded, and the container comment repeats the id.
+
+`stylus ingest path --rating bad --why "..."` recognizes that file. The text is not treated as new outside information. The rating and the reason become a self-review example: what was most important, and what was less so. The same happens when OCR or a frame watermark shows our own output on screen: the observation is flagged `self_output` and is not added to the ordinary text examples. A later training-field rating attaches to that recognition.
+
 ## Status
 
-This revision has the skeleton, perception, the local learner, assumption files, text outputs, and the four video categories. Still ahead: provenance recognition, profiling, and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+This revision has the skeleton, perception, the local learner, assumption files, text outputs, video, and provenance. Still ahead: the profiler and Cython. The module table is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Limitations
 

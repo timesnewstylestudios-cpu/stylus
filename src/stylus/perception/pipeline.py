@@ -31,7 +31,10 @@ class PerceptionPipeline:
         frame = self.grabber.grab()
         ocr = self.ocr.read(frame.image)
         elements = detect_ui(frame.image, onnx_path=self.config.onnx_detector)
-        return self.store.add(frame.image, ocr, elements)
+        from stylus.provenance.recognize import match_image, match_text
+
+        ours = match_text(ocr.text, self.config) is not None or match_image(frame.image, self.config) is not None
+        return self.store.add(frame.image, ocr, elements, self_output=ours)
 
 
 class _Screen:

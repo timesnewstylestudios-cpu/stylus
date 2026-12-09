@@ -67,6 +67,9 @@ CI runs the suite on Ubuntu and Windows, and a separate job builds the Cython ex
 | `stylus.outputs.actions` | Desktop steps that are explicitly not performed. |
 | `stylus.outputs.dispatch` | Chat hook that writes those files and names the paths. |
 | `stylus.outputs.video` | Four mp4 categories. Imagined frames carry a red banner. |
+| `stylus.provenance.mark` | 4×4 block watermark. Checked after the mp4 encode. |
+| `stylus.provenance.recognize` | Header, watermark, and registry. A match is not new outside text. |
+| `stylus.provenance.review` | Rating plus a recognized output becomes a self-review example. |
 
 ## Reviews
 

@@ -53,6 +53,7 @@ class Trainer:
         self.pending = False
         self.background = False
         self.last_skip = ""
+        self.last_shown = None
         self._backend = _TorchBox(seed) if self.backend_name == "torch" else _NumpyBox(seed)
         self.param_count = PARAM_COUNT
         self._load()
