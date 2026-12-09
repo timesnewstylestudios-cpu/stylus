@@ -34,7 +34,7 @@ stylus chat "How would I speed up this loop?"
 stylus feedback --rating "less good" --why "You restated the question and stopped."
 ```
 
-`--root` sets the workspace directory. The default is the current directory, or `STYLUS_ROOT` if that variable is set. Chat and feedback are appended to `data/chat.jsonl` and `data/feedback.jsonl`.
+`--root` sets the workspace directory. The default is the current directory, or `STYLUS_ROOT` if that variable is set. Chat and feedback are appended to `data/chat.jsonl` and `data/feedback.jsonl`. The replay buffer is `data/replay.jsonl`. Trainer counters and the random-number state are `data/trainer_state.json`. Weights are `data/model.npz` (NumPy) or `data/model.pt` (PyTorch). Each of those files is replaced atomically, so a crash mid-write keeps the previous complete file. The window status line shows the workspace root, which is `STYLUS_ROOT` or the current directory. Closing the window saves the weights even when no training burst has just finished.
 
 ![Chat window and the separate training field](docs/screenshots/gui_chat_training.png)
 

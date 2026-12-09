@@ -282,6 +282,9 @@ class StylusApp:
     def close(self) -> None:
         for service in self.services:
             service.stop()
+        trainer = getattr(self.session.responder, "trainer", None)
+        if trainer is not None:
+            trainer.save()
         self.root.destroy()
 
     def run(self) -> None:

@@ -172,7 +172,10 @@ class Session:
         return None
 
     def status_line(self) -> str:
-        line = f"messages: {len(self.messages)}   feedback: {len(self.feedback)}"
+        line = (
+            f"workspace: {self.config.root}   "
+            f"messages: {len(self.messages)}   feedback: {len(self.feedback)}"
+        )
         if self.status_provider is not None:
             extra = self.status_provider().strip()
             if extra:

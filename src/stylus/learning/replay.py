@@ -8,11 +8,15 @@ older example is not forgotten just because newer text arrived.
 
 from __future__ import annotations
 
+import json
 import random
 import uuid
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 import numpy as np
+
+from stylus.persist import atomic_write_text
 
 
 @dataclass
@@ -27,11 +31,15 @@ class Example:
 
 
 class ReplayBuffer:
-    def __init__(self, capacity: int = 2000) -> None:
+    def __init__(self, capacity: int = 2000, path: Path | None = None) -> None:
         if capacity < 2:
             raise ValueError("replay capacity must be at least 2")
         self.capacity = capacity
+        self.path = Path(path) if path is not None else None
         self.items: list[Example] = []
+        self.load_error = ""
+        if self.path is not None:
+            self.load()
 
     def add(
         self,
@@ -53,7 +61,45 @@ class ReplayBuffer:
         )
         self.items.append(example)
         self._trim()
+        self.save()
         return example
+
+    def load(self) -> None:
+        """Replace memory with the file on disk. A broken file does not raise."""
+
+        if self.path is None or not self.path.is_file():
+            return
+        try:
+            loaded: list[Example] = []
+            for line in self.path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                loaded.append(
+                    Example(
+                        id=str(row["id"]),
+                        text=str(row["text"]),
+                        domain=str(row["domain"]),
+                        kind=str(row["kind"]),
+                        priority=float(row["priority"]),
+                        rating=row.get("rating"),
+                        source_id=str(row.get("source_id") or ""),
+                    )
+                )
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+            self.load_error = str(exc)
+            self.items = []
+            return
+        self.items = loaded
+        self.load_error = ""
+        self._trim()
+
+    def save(self) -> None:
+        if self.path is None:
+            return
+        lines = [json.dumps(asdict(item), ensure_ascii=False) for item in self.items]
+        body = ("\n".join(lines) + "\n") if lines else ""
+        atomic_write_text(self.path, body)
 
     def _trim(self) -> None:
         while len(self.items) > self.capacity:
