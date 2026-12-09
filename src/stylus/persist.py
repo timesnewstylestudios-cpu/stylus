@@ -13,6 +13,18 @@ from pathlib import Path
 import numpy as np
 
 
+def fsync_file(path: Path) -> None:
+    """Flush a finished file to disk.
+
+    Windows rejects ``os.fsync`` on a read-only handle, so the file is opened
+    for update even though nothing is written here.
+    """
+
+    with path.open("r+b") as handle:
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
 def atomic_write_bytes(path: Path, data: bytes) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -37,6 +49,5 @@ def atomic_savez(path: Path, **arrays: np.ndarray) -> None:
     if temporary.exists():
         temporary.unlink()
     np.savez(temporary, **arrays)
-    with temporary.open("rb") as handle:
-        os.fsync(handle.fileno())
+    fsync_file(temporary)
     os.replace(temporary, path)
